@@ -1,0 +1,4 @@
+* Ideal linear reference. Finite A0 approximates infinite gain. No rails or poles.
+.subckt IdealAmp inv noninv out
+Eideal out 0 noninv inv 1Meg
+.ends IdealAmp
