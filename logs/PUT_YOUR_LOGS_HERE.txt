@@ -1,0 +1,17 @@
+Place the SPICE log (.log) of each simulation run used in your report here,
+with distinct names, for example:
+
+  ideal_ac.log
+  ideal_tran_50m.log
+  ideal_tran_0p8.log
+  bjt_initial_ac.log
+  bjt_final_ac.log
+  bjt_final_ac_RL10k.log
+  bjt_op.log
+  bjt_final_tran_50m.log
+  bjt_final_tran_0p3.log
+  bjt_final_tran_0p8.log
+
+In LTspice, run the circuit, then View -> SPICE Error Log (Ctrl+L) and save.
+The .log is written next to the .asc automatically after each run; copy/rename it here.
+Delete this placeholder file before submitting.
