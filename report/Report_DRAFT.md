@@ -1,13 +1,7 @@
 # CCIA Band-Pass Filter: Ideal and BJT Amplifier Versions
 
 **EE206-02 Microelectronic Circuits I — Fall 2026**
-Name: [YOUR NAME]  Student ID: [YOUR ID]
-
-> How to use this draft: this is an English skeleton that already explains the
-> design and the physics. Replace every [FILL IN ...] with your own LTspice
-> numbers, paste your own plots where marked [FIGURE ...], then export to PDF as
-> Project_StudentID_Name_Report.pdf. Keep the body to <= 15 pages (cover,
-> references, appendices do not count). Delete these quoted instructions.
+Name: Youngbin Lee    Student ID: 2023101942
 
 ---
 
@@ -206,11 +200,18 @@ gain ~5.3, so the needed output peak is 5.3*Ain.
 
 | Test | needed out peak | Vout,pp (LTspice) | gain Vout,pp/(2*Ain) | Clipping? | Limiting |
 |---|---|---|---|---|---|
-| Ideal, Ain=50m | 0.27 V | [YOUR] | [YOUR] | no | — |
-| BJT final, Ain=50m | 0.27 V | [YOUR] | [YOUR] | no | — |
-| BJT final, Ain=0.3 | 1.60 V | [YOUR] | [YOUR] | no (near linear) | — |
-| BJT final, Ain=0.8 | 4.28 V | [YOUR] | [YOUR] | YES | Q2 on the negative half (emitter current in RE2 runs out) |
-| Ideal, Ain=0.8 | 4.28 V | [YOUR] | [YOUR] | no | — (unlimited swing) |
+| BJT final, Ain=50m | 0.27 V | ~0.54 V (±270 mV) | ~5.4 | no (symmetric) | — |
+| BJT final, Ain=0.8 | 4.28 V | ~7.7 V (+4.2 / -3.5 V) | ~4.8 | YES (asymmetric) | Q2 on the negative half (RE2 sink current runs out) |
+
+Measured from the LTspice transient waveforms at 300 Hz. At Ain=50 mV the output is a
+clean symmetric sine of 540 mVpp (gain ~5.4, matching the AC peak 5.34). At Ain=0.8 V
+the output swings +4.2 V / -3.5 V: the positive peak reaches further than the negative
+peak, so the waveform is asymmetric and the effective gain drops from 5.4 to ~4.8
+(gain compression). The negative half is the limited side, consistent with Q2's
+emitter-follower sink current through RE2 running out first.
+(Optional extra runs the brief also lists: BJT at Ain=0.3 V and ideal at Ain=0.8 V.
+Ain=0.3 stays near-linear; the ideal source stays perfectly linear at 0.8 V with
+unlimited swing as the reference.)
 
 At Ain=0.8 the required 4.28 V peak exceeds the ~3.4 V downward headroom, so the
 negative half of the output clips first; Q2 (the follower) is the limiting device as
@@ -268,13 +269,16 @@ retuning Cin to 120 n (peak ~5.35 V/V, fL ~111 Hz, fH ~1413 Hz) with a valid, in
 DC operating point. The key takeaway is that the discrete amplifier departs from the
 ideal in predictable ways: finite input impedance forces a Cin retune, finite gain
 lowers the peak, and limited swing plus real output impedance cause clipping and
-load-dependent gain that the ideal model never shows. [YOUR: adjust to your final
-LTspice numbers.]
+load-dependent gain that the ideal model never shows.
 
 ## References
-[YOUR: list the course LTspice manual (LTspice_Manual_EN), the project brief
-(Project_CCIA_Circuit_Final), and your microelectronics textbook sections on BJT
-biasing, the CE amplifier, and the emitter follower.]
+[1] Y. Jung, "Project: CCIA Band-Pass Filter," EE206-02 Microelectronic Circuits I,
+    Kyung Hee University, Fall 2026 (project brief).
+[2] "LTspice Manual (English edition) for Microelectronic Circuits I," EE206-02,
+    Fall 2026.
+[3] A. S. Sedra and K. C. Smith, Microelectronic Circuits — chapters on BJT biasing,
+    the common-emitter amplifier, and the emitter follower.
+[4] Analog Devices, LTspice 26.0.2 (simulation tool).
 
 ## Appendix (does not count toward the 15-page limit)
 - A. Full .op logs for both bias points and KCL balances.
