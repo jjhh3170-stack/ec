@@ -100,15 +100,25 @@ Current-balance (KCL) checks at the base node and the collector node, hand vs LT
 [FILL IN: show the two KCL residuals are ~0]
 
 Design-report question: computing the divider voltage WITHOUT Q1 base current and
-WITHOUT the Rf branch gives VB1 ≈ 9*R2/(R1+R2) = 0.82 V, versus the full result
-VB1 ≈ [FILL IN] V. The error is [FILL IN] %, which matters because it changes IC1.
+WITHOUT the Rf branch gives VB1 ~ 9*R2/(R1+R2) = 9*10k/110k = 0.818 V. The full
+solution gives VB1 ~ 0.93 V (Python) because the Rf branch injects current from the
+amp node (~3.6 V) into the base. The error of the naive estimate is about
+(0.93-0.818)/0.93 ~ 12%, which directly shifts IC1 (an exponential function of VBE),
+so the Rf branch and IB1 must be included in the bias calculation. Confirm VB1 in
+your LTspice .op.
 
 ### 3.2 Stage roles at 300 Hz (loaded ratios)
+Python small-signal cross-check (replace with LTspice V(...) probes at 300 Hz):
+
 | Ratio | Magnitude | Phase | Comment |
 |---|---|---|---|
-| V(c1)/V(base) | [FILL IN] | ~180 deg | CE stage inverts and gives voltage gain |
-| V(amp)/V(c1) | [FILL IN] | ~0 deg | CC follower, near-unity gain |
-| V(amp)/V(vs) | [FILL IN] | [FILL IN] | overall before RP/CL |
+| V(c1)/V(base) | 15.8 | 180 deg | CE stage: inverts and provides the voltage gain |
+| V(amp)/V(c1) | 0.99 | 0 deg | CC follower: near-unity gain, no inversion |
+| V(amp)/V(vs) | 5.99 | -156 deg | amplifier output before RP/CL |
+| V(out)/V(vs) | 5.27 | -170 deg | overall, after the loaded LPF |
+
+The CE stage carries all the voltage gain and inverts (180 deg); the emitter
+follower Q2 gives ~unity voltage gain but low output impedance to drive RP/CL/RL.
 
 ---
 
@@ -171,13 +181,24 @@ much. [FILL IN: your conclusion; note building the buffer is outside this assign
 
 ## 6. Large-Signal / Transient Comparison (300 Hz)
 
-| Test | Vout,pp | Vout,pp/(2*Ain) | Clipping? | Limiting device/polarity |
-|---|---|---|---|---|
-| Ideal, Ain=50m | [FILL IN] | [FILL IN] | no | — |
-| BJT final, Ain=50m | [FILL IN] | [FILL IN] | [FILL IN] | — |
-| BJT final, Ain=0.3 | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
-| BJT final, Ain=0.8 | [FILL IN] | [FILL IN] | yes (expected) | [FILL IN] |
-| Ideal, Ain=0.8 | [FILL IN] | [FILL IN] | no | — (unlimited swing) |
+Prediction from bias headroom (fill the measured Vout,pp from LTspice .tran):
+Operating point: V(e1)=0.27, V(c1)=4.25, V(amp)=3.58 V, VCC=9. Available output
+swing at amp is limited to roughly +4.3 V (up, toward Q1 collector saturation) and
+about -3.4 V (down, toward Q2 cutoff / RE2 current ~2 mA runs out). Small-signal
+gain ~5.3, so the needed output peak is 5.3*Ain.
+
+| Test | needed out peak | Vout,pp (LTspice) | gain Vout,pp/(2*Ain) | Clipping? | Limiting |
+|---|---|---|---|---|---|
+| Ideal, Ain=50m | 0.27 V | [YOUR] | [YOUR] | no | — |
+| BJT final, Ain=50m | 0.27 V | [YOUR] | [YOUR] | no | — |
+| BJT final, Ain=0.3 | 1.60 V | [YOUR] | [YOUR] | no (near linear) | — |
+| BJT final, Ain=0.8 | 4.28 V | [YOUR] | [YOUR] | YES | Q2 on the negative half (emitter current in RE2 runs out) |
+| Ideal, Ain=0.8 | 4.28 V | [YOUR] | [YOUR] | no | — (unlimited swing) |
+
+At Ain=0.8 the required 4.28 V peak exceeds the ~3.4 V downward headroom, so the
+negative half of the output clips first; Q2 (the follower) is the limiting device as
+its emitter current cannot go negative and RE2 sets the available sink current.
+Verify the polarity and the limiting device from your LTspice internal waveforms.
 
 [FIGURE 3: 300 Hz in/out waveforms, 50 mV, both circuits]
 [FIGURE 4: BJT at 0.8 V showing clipping; include internal nodes c1, amp, out]
