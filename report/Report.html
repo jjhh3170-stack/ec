@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CCIA Band-Pass Filter Report — Youngbin Lee 2023101942</title>
+<style>
+  body{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11pt;line-height:1.5;
+       color:#111;max-width:850px;margin:24px auto;padding:0 24px;}
+  h1{font-size:18pt;border-bottom:3px solid #8a1a1a;padding-bottom:6px;}
+  h2{font-size:14pt;color:#8a1a1a;margin-top:26px;border-bottom:1px solid #ccc;padding-bottom:3px;}
+  h3{font-size:12pt;margin-top:18px;}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:10pt;}
+  th,td{border:1px solid #999;padding:5px 8px;text-align:left;}
+  th{background:#f0e6e6;}
+  code,pre{font-family:"SF Mono",Menlo,monospace;background:#f6f6f6;}
+  pre{padding:10px;border-left:3px solid #8a1a1a;overflow-x:auto;white-space:pre-wrap;}
+  figure{margin:14px 0;text-align:center;}
+  figure img{max-width:100%;border:1px solid #ccc;}
+  figcaption{font-size:9.5pt;color:#555;margin-top:4px;}
+  .meta{font-size:11pt;margin-bottom:4px;}
+  .note{font-size:9.5pt;color:#555;}
+  @media print{body{margin:0;max-width:none;} h2{page-break-after:avoid;}
+    figure{page-break-inside:avoid;} table{page-break-inside:avoid;}}
+</style>
+</head>
+<body>
+
+<h1>CCIA Band-Pass Filter: Ideal and BJT Amplifier Versions</h1>
+<p class="meta"><b>EE206-02 Microelectronic Circuits I — Fall 2026</b><br>
+Name: Youngbin Lee &nbsp;&nbsp; Student ID: 2023101942</p>
+
+<h2>1. Introduction and Design Targets</h2>
+<p>The goal is a single-input band-pass filter built two ways and compared: an ideal
+reference and a discrete BJT realization. Both must meet the same targets, measured
+from the source Vs to the output, with RP = 10 k, RL = 100 k nominal, at 27 &deg;C.</p>
+<table>
+<tr><th>Quantity</th><th>Target</th></tr>
+<tr><td>Peak gain</td><td>4.5 to 6.5 V/V</td></tr>
+<tr><td>Lower edge f<sub>L</sub></td><td>70 to 130 Hz</td></tr>
+<tr><td>Upper edge f<sub>H</sub></td><td>0.9 to 1.5 kHz</td></tr>
+<tr><td>Out-of-band rejection</td><td>&ge; 12 dB at 20 Hz and 10 kHz, relative to peak</td></tr>
+<tr><td>Small-signal output at 300 Hz</td><td>nearly sinusoidal for 50 mV peak input</td></tr>
+</table>
+<p>f<sub>L</sub> and f<sub>H</sub> are the peak/&radic;2 (&minus;3 dB relative to peak) crossings.</p>
+
+<h2>2. Ideal-Amplifier Filter Design</h2>
+<p>The core uses C<sub>in</sub> and R<sub>f</sub>&#8741;C<sub>f</sub> as a high-pass amplifier,
+followed by a passive loaded low-pass stage (RP with CL into RL). With an ideal
+amplifier the transfer function is the product of a high-pass and a loaded low-pass
+section:</p>
+<pre>H_HP(s) = -s*Rf*Cin / (1 + s*Rf*Cf)
+H_LP(s) = [RL/(RP+RL)] / (1 + s*(RP||RL)*CL)</pre>
+<p>Key relations:</p>
+<ul>
+<li>High-pass corner: f_HP = 1/(2&pi;&middot;Rf&middot;Cf) = 1/(2&pi;&middot;150k&middot;10n) = 106 Hz</li>
+<li>Midband gain magnitude: |Cin/Cf| &middot; RL/(RP+RL)</li>
+<li>Low-pass corner: f_LP = 1/(2&pi;&middot;(RP||RL)&middot;CL), with RP||RL = 9.09 k</li>
+</ul>
+<p>Chosen values: <b>Cin = 68 nF, CL = 15 nF</b>.</p>
+<ul>
+<li>Gain: |68n/10n| &middot; 100k/110k = 6.8 &times; 0.909 = 6.18 V/V (ideal, before pole overlap)</li>
+<li>f_LP (CL=15n): 1/(2&pi;&middot;9.09k&middot;15n) = 1167 Hz</li>
+<li>Because f_HP (106 Hz) and f_LP (1167 Hz) are only ~1 decade apart, the two responses
+overlap near the peak, so the simulated peak gain is a few percent below the ideal 6.18
+and f<sub>L</sub>/f<sub>H</sub> sit slightly inside the individual corner frequencies.</li>
+</ul>
+<p>Measured in LTspice 26.0.2 (RL = 100 k), from the .meas directives:</p>
+<ul>
+<li>Peak gain = <b>5.667 V/V</b> (15.07 dB) &nbsp;[LTspice gpk = 5.66661637]</li>
+<li>f<sub>L</sub> = <b>90.8 Hz</b> &nbsp;[fl = 90.7896677]</li>
+<li>f<sub>H</sub> = <b>1364 Hz</b> &nbsp;[fh = 1364.03032]</li>
+<li>Rejection at 20 Hz = ~13.9 dB below peak (&ge; 12 dB met)</li>
+<li>Rejection at 10 kHz = ~18.0 dB below peak (&ge; 12 dB met)</li>
+<li><b>Pass/Fail:</b> PASS on peak (4.5-6.5), f<sub>L</sub> (70-130), f<sub>H</sub> (900-1500), both rejections.</li>
+</ul>
+
+<figure>
+  <img src="ideal_ac.png" alt="Ideal AC response">
+  <figcaption>Figure 1. Ideal filter AC response, V(out)/V(vs), 1 Hz to 100 kHz
+  (peak 5.67 V/V, f<sub>L</sub> 90.8 Hz, f<sub>H</sub> 1364 Hz).</figcaption>
+</figure>
+
+<h2>3. Transistor Amplifier Design (Divider-Biased CE&ndash;CC)</h2>
+<p>Q1 is a common-emitter voltage-gain stage with an unbypassed RE1. Its collector (c1)
+directly drives Q2, an emitter follower, whose emitter (amp) drives Cout, RP, CL, RL.
+Rf and Cf feed back from amp to the Q1 base, before Cout and RP. Rf also carries DC.</p>
+<p>Fixed: R2 = 10 k, Rf = 150 k, Cf = 10 n, Cout = 10 u, RP = 10 k, VCC = 9 V.</p>
+
+<h3>3.1 Bias design</h3>
+<p>Assume &beta; = 200, VBE = 0.7 V; at DC the capacitors Cin, Cf, Cout are open.</p>
+<pre>Base node (Q1):  (9-VB1)/R1 + (VE2-VB1)/Rf = VB1/R2 + IB1
+Collector node:  (9-VC1)/RC1 = IC1 + IB2,  with V(Q2 base) = VC1
+Q2 emitter:      IE2 = VE2/RE2 + (VE2-VB1)/Rf</pre>
+<p>Chosen bias resistors: <b>R1 = 100 k, RC1 = 3.9 k, RE1 = 220, RE2 = 1.8 k</b>.</p>
+<table>
+<tr><th>Quantity</th><th>Hand/Python calc</th><th>LTspice .op (measured)</th><th>Target</th><th>Pass?</th></tr>
+<tr><td>IC1 = Ic(Q1)</td><td>1.21 mA</td><td>1.206 mA</td><td>0.8-1.5 mA</td><td>PASS</td></tr>
+<tr><td>IE2 = |Ie(Q2)|</td><td>2.00 mA</td><td>2.010 mA</td><td>1.0-3.0 mA</td><td>PASS</td></tr>
+<tr><td>VCE1 = V(c1)-V(e1)</td><td>3.98 V</td><td>4.259-0.267 = 3.99 V</td><td>3.0-5.5 V</td><td>PASS</td></tr>
+<tr><td>VCE2 = V(vcc)-V(amp)</td><td>5.42 V</td><td>9-3.586 = 5.41 V</td><td>3.5-6.5 V</td><td>PASS</td></tr>
+<tr><td>&minus;I(VCC)</td><td>3.29 mA</td><td>3.30 mA</td><td>&le; 4.0 mA</td><td>PASS</td></tr>
+</table>
+<p>Node voltages measured in LTspice .op: V(base)=0.926 V, V(c1)=4.259 V, V(e1)=0.267 V,
+V(amp)=3.586 V. LTspice matches the hand/Python calculation within ~1%, confirming the bias.</p>
+<p class="note">The Python column uses a Gummel-Poon-style solver with the QCOURSE parameters
+(IS=1e-14, BF=200, VAF=100). LTspice adds parasitic RB/RC/RE and high-level injection, so
+up to ~10% difference is expected; the operating point sits inside every target with margin.</p>
+<p><b>KCL balances (measured):</b> I(R1)=80.7 &micro;A, I(R2)=92.6 &micro;A, I(Rf)=17.7 &micro;A,
+Ib(Q1)=5.86 &micro;A. Base node: 80.7 + 17.7 = 98.4 &micro;A in, 92.6 + 5.86 = 98.5 &micro;A out &rarr;
+balanced. Collector node: I(RC1)=1.216 mA = Ic(Q1) 1.206 mA + Ib(Q2) 9.6 &micro;A &rarr; balanced.</p>
+<p><b>Divider-error question:</b> ignoring IB1 and the Rf branch gives
+VB1 &asymp; 9&middot;R2/(R1+R2) = 0.818 V; the full solution gives ~0.93 V because Rf injects
+current from the amp node (~3.6 V) into the base. The ~12% error directly shifts IC1
+(exponential in VBE), so IB1 and the Rf branch must be included.</p>
+
+<h3>3.2 Stage roles at 300 Hz (loaded ratios)</h3>
+<table>
+<tr><th>Ratio</th><th>Magnitude</th><th>Phase</th><th>Comment</th></tr>
+<tr><td>V(c1)/V(base)</td><td>15.8</td><td>180&deg;</td><td>CE stage: inverts, provides voltage gain</td></tr>
+<tr><td>V(amp)/V(c1)</td><td>0.99</td><td>0&deg;</td><td>CC follower: near-unity gain, no inversion</td></tr>
+<tr><td>V(amp)/V(vs)</td><td>5.99</td><td>&minus;156&deg;</td><td>amplifier output before RP/CL</td></tr>
+<tr><td>V(out)/V(vs)</td><td>5.27</td><td>&minus;170&deg;</td><td>overall, after the loaded LPF</td></tr>
+</table>
+<p>The CE stage carries all the voltage gain and inverts (180&deg;); the emitter follower Q2
+gives ~unity voltage gain but low output impedance to drive RP/CL/RL.</p>
+
+<h2>4. Integrated Filter and Retuning</h2>
+<p>With the ideal Cin = 68 n copied into the initial BJT circuit, f<sub>L</sub> comes out too
+high because the node driven by Cin is not an ideal virtual ground: it sees
+R1&#8741;R2&#8741;[r&pi; + (1+&beta;)RE1] &asymp; 7-8 k, far below the 150 k ideal node. The finite
+amplifier gain and this loading raise the lower edge.</p>
+<p>Retuning: increase Cin to <b>120 nF</b> (from the allowed 82/100/120/150 n). CL stays 15 n.
+A sweep gave f<sub>L</sub> = 131/118/111/102 Hz for Cin = 68/100/120/150 n; 120 n lands
+f<sub>L</sub> ~ 111 Hz and peak ~ 5.34, both comfortably inside targets, while 150 n pushes the
+peak toward the 6.5 ceiling.</p>
+<table>
+<tr><th>Case (RL=100k)</th><th>Peak gain</th><th>f<sub>L</sub></th><th>f<sub>H</sub></th><th>Pass?</th></tr>
+<tr><td>Ideal</td><td>5.667</td><td>90.8 Hz</td><td>1364 Hz</td><td>PASS</td></tr>
+<tr><td>BJT initial (Cin=68n)</td><td>3.614</td><td>131 Hz</td><td>1463 Hz</td><td>FAIL (peak 3.61 &lt; 4.5)</td></tr>
+<tr><td>BJT final (Cin=120n)</td><td>5.342</td><td>111 Hz</td><td>1412 Hz</td><td>PASS</td></tr>
+</table>
+<p>The initial BJT run copies the ideal Cin=68n and deliberately misses the peak-gain target
+(3.61 &lt; 4.5). Increasing Cin to 120n raises the peak to 5.34 and pulls f<sub>L</sub> from 131 Hz
+down to 111 Hz, bringing every quantity inside spec. Final-BJT out-of-band rejection is about
+15 dB at 20 Hz and about 18 dB at 10 kHz (both &ge; 12 dB).</p>
+
+<figure>
+  <img src="bjt_initial_ac.png" alt="BJT initial AC">
+  <img src="bjt_final_ac.png" alt="BJT final AC">
+  <figcaption>Figure 2. BJT AC response, V(out)/V(vs). Left: initial (Cin=68n, peak 3.61).
+  Right: final after retuning (Cin=120n, peak 5.34). Compare with the ideal in Figure 1.</figcaption>
+</figure>
+
+<p><b>Why retuning Cin does not change the DC bias:</b> Cin is a series DC block (open at DC),
+carries no DC current, and never appears in the operating-point equations &mdash; the bias is set
+only by R1, R2, RC1, RE1, RE2, Rf and VCC. Cin sets only the input high-pass pole, so raising
+it from 68 n to 120 n lowers f<sub>L</sub> with the operating point unchanged.</p>
+
+<h2>5. Load Stress (RL = 10 k)</h2>
+<p>Both final designs repeated at RL = 10 k without retuning (measured in LTspice):</p>
+<table>
+<tr><th>Design</th><th>peak @100k</th><th>peak @10k</th><th>Retention</th><th>f<sub>H</sub> @100k &rarr; @10k</th></tr>
+<tr><td>Ideal</td><td>5.667</td><td>3.238</td><td>57.1 %</td><td>1364 Hz &rarr; 2325 Hz</td></tr>
+<tr><td>BJT final</td><td>5.342</td><td>3.082</td><td>57.7 %</td><td>1412 Hz &rarr; 2376 Hz</td></tr>
+</table>
+<p>At RL=10k the divider RL/(RP+RL)=0.5 roughly halves the output, and the lighter effective
+load (smaller RP||RL) pushes f<sub>H</sub> up. Both circuits retain only ~57% of the peak gain, well
+below 90%. The ideal and BJT versions lose almost the same fraction, confirming the loss comes
+from the passive RP-RL divider, not the amplifier type. Q2 drives the filter <i>before</i> RP, so
+it buffers the amplifier but does not remove the RP-RL division. To meet a 90% retention goal a
+unity-gain buffer would be needed <i>after</i> the LPF (driving RL directly); building it is
+outside this assignment.</p>
+
+<h2>6. Large-Signal / Transient Comparison (300 Hz)</h2>
+<p>Operating point: V(e1)=0.27, V(c1)=4.25, V(amp)=3.58 V, VCC=9. Available output swing at amp
+is roughly +4.3 V up (toward Q1 collector saturation) and about &minus;3.4 V down (toward Q2 cutoff /
+RE2 sink current ~2 mA). Small-signal gain ~5.3, so needed output peak = 5.3&middot;Ain.</p>
+<table>
+<tr><th>Test</th><th>needed out peak</th><th>Vout,pp (LTspice)</th><th>gain Vpp/(2Ain)</th><th>Clipping?</th><th>Limiting</th></tr>
+<tr><td>BJT final, Ain=50m</td><td>0.27 V</td><td>~0.54 V (&plusmn;270 mV)</td><td>~5.4</td><td>no (symmetric)</td><td>&mdash;</td></tr>
+<tr><td>BJT final, Ain=0.8</td><td>4.28 V</td><td>~7.7 V (+4.2 / &minus;3.5 V)</td><td>~4.8</td><td>YES (asymmetric)</td><td>Q2, negative half (RE2 sink current)</td></tr>
+</table>
+<p>At Ain=50 mV the output is a clean symmetric 540 mVpp sine (gain ~5.4, matching the AC peak
+5.34). At Ain=0.8 V the output swings +4.2 / &minus;3.5 V: the positive peak reaches further than
+the negative, so the waveform is asymmetric and the effective gain drops from 5.4 to ~4.8 (gain
+compression). The negative half is limited first, consistent with Q2's emitter-follower sink
+current through RE2 running out. The brief also lists optional runs (BJT at 0.3 V, ideal at
+0.8 V); Ain=0.3 stays near-linear and the ideal source stays perfectly linear with unlimited swing.</p>
+
+<figure>
+  <img src="bjt_final_tran_50m.png" alt="transient 50mV">
+  <figcaption>Figure 3. BJT final transient at 300 Hz, Ain=50 mV. V(out) (green) is a clean
+  symmetric sine of ~540 mVpp; V(vs) (blue) is the 100 mVpp input. Linear operation.</figcaption>
+</figure>
+<figure>
+  <img src="bjt_final_tran_0p8.png" alt="transient 0.8V clipping">
+  <figcaption>Figure 4. BJT final transient at 300 Hz, Ain=0.8 V. V(out) reaches +4.2 V but only
+  &minus;3.5 V: the negative half is compressed (gain compression), with Q2 the limiting device.</figcaption>
+</figure>
+
+<h2>7. Discussion</h2>
+<ul>
+<li><b>Finite-gain / impedance (linear):</b> the BJT input node is not a virtual ground; it sees
+R1&#8741;R2&#8741;[r&pi;+(1+&beta;)RE1] ~ 7-8 k instead of the ideal 150 k node, which raised f<sub>L</sub> for
+the same Cin. The CE gain is finite (~15.8), so the peak gain depends on the real stage gain,
+not just Cin/Cf. Retuning Cin to 120 n restores f<sub>L</sub> into band.</li>
+<li><b>Nonlinear / loading:</b> at Ain=0.8 the output clips on the negative half (Q2 follower,
+RE2-limited sink current) &mdash; gain compression. Changing RL 100 k &rarr; 10 k roughly halves the
+300 Hz gain through the RP-RL divider and raises f<sub>H</sub>; that is a loading effect, not a nonlinearity.</li>
+<li><b>Main ideal-vs-BJT differences:</b> the ideal version meets the targets with just Cin/CL; the
+BJT version needs bias design, has lower input impedance (f<sub>L</sub> shift &rarr; Cin retune), finite
+stage gain, limited output swing (clipping), and real output impedance (load sensitivity).</li>
+</ul>
+<p><b>Design-report answers:</b></p>
+<ol type="a">
+<li>Ignoring IB1 and the Rf branch underestimates VB1 by ~12% (0.818 vs 0.93 V), which shifts IC1
+significantly because IC is exponential in VBE.</li>
+<li>RC1 sets the Q1 collector voltage and CE gain/headroom (larger RC1 &rarr; more gain, less upward
+headroom); unbypassed RE1 sets DC current and degenerates the small-signal gain, trading gain for
+linearity/stability.</li>
+<li>RE2 sets Q2 emitter current IE2 ~ V(amp)/RE2, so a smaller RE2 raises IE2 and the total supply
+current; it also sets the available negative-swing sink current.</li>
+<li>Cin is a DC block, so it changes only the input high-pass pole (f<sub>L</sub>), never the operating point.</li>
+<li>Linear differences: reduced peak gain, f<sub>L</sub> shift, load sensitivity. Nonlinear: clipping /
+gain compression at large drive.</li>
+</ol>
+
+<h2>8. Conclusion</h2>
+<p>Both versions meet the nominal band-pass targets at RL = 100 k: the ideal filter at
+Cin=68 n/CL=15 n (peak 5.67 V/V, f<sub>L</sub> 90.8 Hz, f<sub>H</sub> 1364 Hz) and the BJT filter after
+retuning Cin to 120 n (peak 5.34 V/V, f<sub>L</sub> 111 Hz, f<sub>H</sub> 1412 Hz) with a valid in-spec DC
+operating point. The discrete amplifier departs from the ideal in predictable ways: finite input
+impedance forces a Cin retune, finite gain lowers the peak, and limited swing plus real output
+impedance cause clipping and load-dependent gain that the ideal model never shows.</p>
+
+<h2>References</h2>
+<p>[1] Y. Jung, "Project: CCIA Band-Pass Filter," EE206-02 Microelectronic Circuits I, Kyung Hee
+University, Fall 2026 (project brief).<br>
+[2] "LTspice Manual (English edition) for Microelectronic Circuits I," EE206-02, Fall 2026.<br>
+[3] A. S. Sedra and K. C. Smith, <i>Microelectronic Circuits</i> &mdash; BJT biasing, common-emitter
+amplifier, and emitter follower chapters.<br>
+[4] Analog Devices, LTspice 26.0.2 (simulation tool).</p>
+
+<h2>Appendix (not counted toward the 15-page limit)</h2>
+<p>A. Full .op logs for both bias points and KCL balances (see logs/).<br>
+B. RL=10k stress-load logs and alternate Cin sweep during retuning.</p>
+
+</body>
+</html>
