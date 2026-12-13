@@ -1,0 +1,186 @@
+# CCIA Band-Pass Filter: Ideal and BJT Amplifier Versions
+
+**EE206-02 Microelectronic Circuits I — Fall 2026**
+Name: [YOUR NAME]  Student ID: [YOUR ID]
+
+> How to use this draft: this is an English skeleton that already explains the
+> design and the physics. Replace every [FILL IN ...] with your own LTspice
+> numbers, paste your own plots where marked [FIGURE ...], then export to PDF as
+> Project_StudentID_Name_Report.pdf. Keep the body to <= 15 pages (cover,
+> references, appendices do not count). Delete these quoted instructions.
+
+---
+
+## 1. Introduction and Design Targets
+
+The goal is a single-input band-pass filter built two ways and compared: an ideal
+reference and a discrete BJT realization. Both must meet the same targets, measured
+from the source Vs to the output, with RP = 10 k, RL = 100 k nominal, at 27 C.
+
+| Quantity | Target |
+|---|---|
+| Peak gain | 4.5 to 6.5 V/V |
+| Lower edge fL | 70 to 130 Hz |
+| Upper edge fH | 0.9 to 1.5 kHz |
+| Out-of-band rejection | >= 12 dB at 20 Hz and 10 kHz, relative to peak |
+| Small-signal output at 300 Hz | nearly sinusoidal for 50 mV peak input |
+
+fL and fH are the peak/sqrt(2) (−3 dB relative to peak) crossings.
+
+---
+
+## 2. Ideal-Amplifier Filter Design
+
+The core uses Cin and Rf||Cf as a high-pass amplifier, followed by a passive loaded
+low-pass stage (RP with CL into RL). With an ideal amplifier the transfer function is
+the product of a high-pass and a loaded low-pass section:
+
+    H_HP(s) = −s*Rf*Cin / (1 + s*Rf*Cf)
+    H_LP(s) = [RL/(RP+RL)] / (1 + s*(RP||RL)*CL)
+
+Key relations:
+- High-pass corner: f_HP = 1/(2*pi*Rf*Cf) = 1/(2*pi*150k*10n) = 106 Hz
+- Midband gain magnitude: |Cin/Cf| * RL/(RP+RL)
+- Low-pass corner: f_LP = 1/(2*pi*(RP||RL)*CL), with RP||RL = 9.09 k
+
+Chosen values: **Cin = 68 nF, CL = 15 nF**.
+- Gain: |68n/10n| * 100k/110k = 6.8 * 0.909 = 6.18 V/V (ideal, before pole overlap)
+- f_LP (CL=15n): 1/(2*pi*9.09k*15n) = 1167 Hz
+- Because f_HP (106 Hz) and f_LP (1167 Hz) are only ~1 decade apart, the two
+  responses overlap near the peak, so the simulated peak gain is a few percent below
+  the ideal 6.18 and fL/fH sit slightly inside the individual corner frequencies.
+
+Measured (LTspice, RL = 100 k):
+- Peak gain = [FILL IN] V/V   fL = [FILL IN] Hz   fH = [FILL IN] Hz
+- Rejection at 20 Hz = [FILL IN] dB,  at 10 kHz = [FILL IN] dB
+- Pass/Fail vs targets: [FILL IN]
+
+[FIGURE 1: ideal AC magnitude + phase, V(out)/V(vs), 1 Hz to 100 kHz]
+
+---
+
+## 3. Transistor Amplifier Design (Divider-Biased CE–CC)
+
+Q1 is a common-emitter voltage-gain stage with an unbypassed RE1. Its collector (c1)
+directly drives Q2, an emitter follower, whose emitter (amp) drives Cout, RP, CL, RL.
+Rf and Cf feed back from amp to the Q1 base, before Cout and RP. Rf also carries DC.
+
+Fixed: R2 = 10 k, Rf = 150 k, Cf = 10 n, Cout = 10 u, RP = 10 k, VCC = 9 V.
+
+### 3.1 Bias design (hand calculation)
+Assume beta = 200, VBE = 0.7 V; at DC the capacitors Cin, Cf, Cout are open.
+
+Base node (Q1):  (9−VB1)/R1 + (VE2−VB1)/Rf = VB1/R2 + IB1
+Collector node:  (9−VC1)/RC1 = IC1 + IB2,  with V(Q2 base) = VC1
+Q2 emitter:      IE2 = VE2/RE2 + (VE2−VB1)/Rf
+
+Chosen bias resistors: **R1 = 100 k, RC1 = 3.9 k, RE1 = 220, RE2 = 1.8 k**.
+Predicted operating point:
+
+| Quantity | Hand calc | LTspice .op | Target | Pass? |
+|---|---|---|---|---|
+| IC1 | 1.2 mA | [FILL IN] | 0.8–1.5 mA | [FILL IN] |
+| IE2 | 2.0 mA | [FILL IN] | 1.0–3.0 mA | [FILL IN] |
+| VCE1 = V(c1,e1) | 4.0 V | [FILL IN] | 3.0–5.5 V | [FILL IN] |
+| VCE2 = V(vcc,amp) | 5.4 V | [FILL IN] | 3.5–6.5 V | [FILL IN] |
+| −I(VCC) | 3.3 mA | [FILL IN] | <= 4.0 mA | [FILL IN] |
+
+Current-balance (KCL) checks at the base node and the collector node, hand vs LTspice:
+[FILL IN: show the two KCL residuals are ~0]
+
+Design-report question: computing the divider voltage WITHOUT Q1 base current and
+WITHOUT the Rf branch gives VB1 ≈ 9*R2/(R1+R2) = 0.82 V, versus the full result
+VB1 ≈ [FILL IN] V. The error is [FILL IN] %, which matters because it changes IC1.
+
+### 3.2 Stage roles at 300 Hz (loaded ratios)
+| Ratio | Magnitude | Phase | Comment |
+|---|---|---|---|
+| V(c1)/V(base) | [FILL IN] | ~180 deg | CE stage inverts and gives voltage gain |
+| V(amp)/V(c1) | [FILL IN] | ~0 deg | CC follower, near-unity gain |
+| V(amp)/V(vs) | [FILL IN] | [FILL IN] | overall before RP/CL |
+
+---
+
+## 4. Integrated Filter and Retuning
+
+With the ideal Cin = 68 n copied into the initial BJT circuit, fL comes out too high
+because the node driven by Cin is not an ideal virtual ground: it sees
+R1 || R2 || [rpi + (1+beta)RE1] ≈ 7–8 k, far below the 150 k of the ideal node. The
+finite amplifier gain and this loading raise the lower edge.
+
+Retuning: increase Cin to **150 nF** (from the allowed 82/100/120/150 n). CL stays 15 n.
+
+| Case (RL=100k) | Peak gain | fL | fH | Rej@20Hz | Rej@10kHz | Pass? |
+|---|---|---|---|---|---|---|
+| Ideal | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| BJT initial (Cin=68n) | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| BJT final (Cin=150n) | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+
+[FIGURE 2: overlay of ideal / initial BJT / retuned BJT AC magnitude]
+
+Why retuning Cin fixes fL without changing the DC bias: Cin is a DC block (open at
+DC), so it never enters the operating-point equations; it only moves the input
+high-pass pole. [FILL IN: one or two sentences in your own words.]
+
+---
+
+## 5. Load Stress (RL = 10 k)
+
+Repeat both final designs at RL = 10 k without retuning.
+
+| Design | 300 Hz gain @100k | 300 Hz gain @10k | Retention | fH shift |
+|---|---|---|---|---|
+| Ideal | [FILL IN] | [FILL IN] | [FILL IN] % | [FILL IN] |
+| BJT final | [FILL IN] | [FILL IN] | [FILL IN] % | [FILL IN] |
+
+Q2 drives the filter before RP, so it buffers the amplifier but does NOT remove the
+voltage division between RP (10 k) and the external load. At RL = 10 k the divider
+RL/(RP+RL) = 0.5 roughly halves the output. For a 90% gain-retention goal, an extra
+buffer AFTER the LPF would be needed because RP in series with a small RL loses too
+much. [FILL IN: your conclusion; note building the buffer is outside this assignment.]
+
+---
+
+## 6. Large-Signal / Transient Comparison (300 Hz)
+
+| Test | Vout,pp | Vout,pp/(2*Ain) | Clipping? | Limiting device/polarity |
+|---|---|---|---|---|
+| Ideal, Ain=50m | [FILL IN] | [FILL IN] | no | — |
+| BJT final, Ain=50m | [FILL IN] | [FILL IN] | [FILL IN] | — |
+| BJT final, Ain=0.3 | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| BJT final, Ain=0.8 | [FILL IN] | [FILL IN] | yes (expected) | [FILL IN] |
+| Ideal, Ain=0.8 | [FILL IN] | [FILL IN] | no | — (unlimited swing) |
+
+[FIGURE 3: 300 Hz in/out waveforms, 50 mV, both circuits]
+[FIGURE 4: BJT at 0.8 V showing clipping; include internal nodes c1, amp, out]
+
+At large input the real amplifier compresses: the ratio Vout,pp/(2*Ain) drops from
+the small-signal value as the peaks distort. Inspect c1, amp, out and the Q1/Q2
+junction voltages and currents to identify which transistor leaves forward-active
+first and on which output polarity. Compare with your headroom prediction from the
+bias (VCE1, VCE2). The ideal source has unlimited swing and stays linear; use it as
+the reference. [FILL IN: name the limiting transistor and polarity from your run.]
+
+---
+
+## 7. Discussion
+
+- Finite-gain / impedance effects (linear): reduced peak gain vs ideal, shifted fL
+  (fixed by Cin retuning), loading at the input node. [FILL IN]
+- Nonlinear / loading effects: gain compression and clipping at large signals, and
+  the RP–RL division at RL = 10 k. [FILL IN]
+- Main ideal-vs-BJT differences, summarized. [FILL IN]
+- Answers to the Design Report questions (divider error, RC1/RE1 on gain & headroom,
+  RE2 on supply current, why Cin changes response but not bias, which differences are
+  linear vs nonlinear). [FILL IN]
+
+## 8. Conclusion
+[FILL IN: 3–4 sentences. Did both versions meet the targets? Key takeaway on the
+gap between the ideal model and the discrete amplifier.]
+
+## References
+[FILL IN: course LTspice manual, textbook sections, etc.]
+
+## Appendix (does not count toward the 15-page limit)
+- A. Full .op logs for both bias points and KCL balances.
+- B. Any extra sweeps (e.g. alternate Cin values tried during retuning).
