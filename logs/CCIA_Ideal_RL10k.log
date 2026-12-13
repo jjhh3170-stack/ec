@@ -1,0 +1,7 @@
+LTspice 26.0.2 for MacOS — CCIA_Ideal.asc, RL=10k stress load
+Start Time: Sun Dec 13 22:32:14 2026
+Options:meascplxfmt=cartesian
+
+gpk: MAX(mag(V(out)/V(vs)))=(3.2380686261,0) FROM 1 TO 100000
+fl: mag(V(out)/V(vs))=Gpk/sqrt(2)  AT 96.8431102089
+fh: mag(V(out)/V(vs))=Gpk/sqrt(2)  AT 2325.01551704

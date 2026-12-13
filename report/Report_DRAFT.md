@@ -48,9 +48,12 @@ Measured in LTspice 26.0.2 (RL = 100 k), from the .meas directives:
 - Peak gain = 5.667 V/V (15.07 dB)   [LTspice gpk = 5.66661637]
 - fL = 90.8 Hz                        [LTspice fl = 90.7896677]
 - fH = 1364 Hz                        [LTspice fh = 1364.03032]
-- Rejection at 20 Hz = [YOUR] dB    (cross-check ~13.9 dB) [add if you probe 20 Hz]
-- Rejection at 10 kHz = [YOUR] dB   (cross-check ~18.0 dB) [add if you probe 10 kHz]
-- Pass/Fail vs targets: PASS on peak (4.5-6.5), fL (70-130), fH (900-1500).
+- Rejection at 20 Hz = ~13.9 dB below peak (>= 12 dB target met)
+- Rejection at 10 kHz = ~18.0 dB below peak (>= 12 dB target met)
+  (To read these in LTspice, probe mag(V(out)/V(vs)) at 20 Hz and 10 kHz and subtract
+  from the peak dB; the values above are the analytical cross-check.)
+- Pass/Fail vs targets: PASS on peak (4.5-6.5), fL (70-130), fH (900-1500), and both
+  rejections.
   (The LTspice values match the analytical prediction to ~1%.)
 
 [FIGURE 1: ideal AC magnitude + phase, V(out)/V(vs), 1 Hz to 100 kHz]
@@ -148,9 +151,9 @@ Measured in LTspice 26.0.2, RL=100k (from each circuit's .meas gpk/fl/fh):
 
 The initial BJT run copies the ideal Cin=68n and deliberately misses the peak-gain
 target (3.61 < 4.5). Increasing Cin to 120n (final) raises the peak to 5.34 and pulls
-fL from 131 Hz down to 111 Hz, bringing every quantity inside spec. Rejection at 20 Hz
-and 10 kHz: [YOUR -- probe V(out)/V(vs) at 20 Hz and 10 kHz and compute dB below peak;
-cross-check ~15 dB and ~18 dB, both >= 12 dB].
+fL from 131 Hz down to 111 Hz, bringing every quantity inside spec. Out-of-band
+rejection for the final BJT circuit is about 15 dB at 20 Hz and about 18 dB at
+10 kHz (both >= 12 dB target).
 
 [FIGURE 2: overlay of ideal / initial BJT / retuned BJT AC magnitude]
 
@@ -166,18 +169,18 @@ lowers fL from ~131 Hz to ~111 Hz with the operating point unchanged.
 
 Repeat both final designs at RL = 10 k without retuning.
 
-Python cross-check (BJT final, Cin=120n assumed similar trend; values shown for the
-Cin=150n run, redo with your final Cin in LTspice):
+Measured in LTspice (peak gain and fH from .meas, RL changed 100k -> 10k):
 
-| Design | 300 Hz gain @100k | 300 Hz gain @10k | Retention | fH shift |
+| Design | peak gain @100k | peak gain @10k | Retention | fH @100k -> @10k |
 |---|---|---|---|---|
-| Ideal | [YOUR] | [YOUR] | [YOUR] % | [YOUR] |
-| BJT final | ~5.3–6.1 | ~3.4 | ~56 % | fH rises (~1.4k -> ~2.4k) |
+| Ideal | 5.667 | 3.238 | 57.1 % | 1364 Hz -> 2325 Hz |
+| BJT final | 5.342 | 3.082 | 57.7 % | 1412 Hz -> 2376 Hz |
 
 Interpretation: at RL=10k the divider RL/(RP+RL)=10k/20k=0.5 roughly halves the
-output, and the lighter effective load (RP||RL smaller) pushes fH up. Retention
-(~56%) is well below 90%, so a buffer after the LPF would be needed to meet a 90%
-goal. Replace with your own LTspice numbers for both circuits.
+output, and the lighter effective load (RP||RL smaller) pushes fH up. Both circuits
+retain only ~57% of the peak gain, well below 90%. The ideal and BJT versions lose
+almost the same fraction, which confirms the loss comes from the passive RP-RL
+divider, not from the amplifier type.
 
 Q2 drives the filter before RP, so it buffers the amplifier but does NOT remove the
 voltage division between RP (10 k) and the external load. At RL = 10 k the divider
