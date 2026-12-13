@@ -1,0 +1,25 @@
+>>> INITIAL (Cin=68n copied from ideal)
+=== BJT Initial  (RL=100k, Cin=68n, CL=15n) ===
+  DC: IC1=1.209mA IE2=2.005mA VCE1=3.98V VCE2=5.42V Isup=3.29mA
+  AC: peak=3.616 V/V (11.16dB) @ 438Hz  fL=131.2  fH=1463.2
+      g20=0.4978(rej 17.2dB) g10k=0.4790(rej 17.6dB) g300=3.505
+
+>>> FINAL (Cin retuned)
+=== BJT Final Cin=100n  (RL=100k, Cin=100n, CL=15n) ===
+  DC: IC1=1.209mA IE2=2.005mA VCE1=3.98V VCE2=5.42V Isup=3.29mA
+  AC: peak=4.751 V/V (13.54dB) @ 412Hz  fL=118.1  fH=1430.2
+      g20=0.7305(rej 16.3dB) g10k=0.6200(rej 17.7dB) g300=4.660
+=== BJT Final Cin=120n  (RL=100k, Cin=120n, CL=15n) ===
+  DC: IC1=1.209mA IE2=2.005mA VCE1=3.98V VCE2=5.42V Isup=3.29mA
+  AC: peak=5.345 V/V (14.56dB) @ 397Hz  fL=111.2  fH=1413.0
+      g20=0.8753(rej 15.7dB) g10k=0.6921(rej 17.8dB) g300=5.269
+=== BJT Final Cin=150n  (RL=100k, Cin=150n, CL=15n) ===
+  DC: IC1=1.209mA IE2=2.005mA VCE1=3.98V VCE2=5.42V Isup=3.29mA
+  AC: peak=6.109 V/V (15.72dB) @ 376Hz  fL=102.3  fH=1391.1
+      g20=1.0916(rej 15.0dB) g10k=0.7831(rej 17.8dB) g300=6.055
+
+>>> FINAL at RL=10k stress (Cin=150n)
+=== BJT Final RL=10k  (RL=10k, Cin=150n, CL=15n) ===
+  DC: IC1=1.209mA IE2=2.005mA VCE1=3.98V VCE2=5.42V Isup=3.29mA
+  AC: peak=3.510 V/V (10.91dB) @ 507Hz  fL=109.9  fH=2353.0
+      g20=0.6001(rej 15.3dB) g10k=0.7713(rej 13.2dB) g300=3.406

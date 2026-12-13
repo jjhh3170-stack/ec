@@ -50,10 +50,16 @@ Chosen values: **Cin = 68 nF, CL = 15 nF**.
   responses overlap near the peak, so the simulated peak gain is a few percent below
   the ideal 6.18 and fL/fH sit slightly inside the individual corner frequencies.
 
-Measured (LTspice, RL = 100 k):
-- Peak gain = [FILL IN] V/V   fL = [FILL IN] Hz   fH = [FILL IN] Hz
-- Rejection at 20 Hz = [FILL IN] dB,  at 10 kHz = [FILL IN] dB
-- Pass/Fail vs targets: [FILL IN]
+Measured (RL = 100 k). The right column is a Python SPICE cross-check (ahkab);
+replace it / confirm with your own LTspice numbers (they should match within ~1%
+because both use ideal elements):
+- Peak gain = [YOUR LTspice] V/V   (cross-check 5.67 V/V, 15.07 dB, at 352 Hz)
+- fL = [YOUR LTspice] Hz            (cross-check 90.8 Hz)
+- fH = [YOUR LTspice] Hz            (cross-check 1364 Hz)
+- Rejection at 20 Hz = [YOUR] dB    (cross-check 13.9 dB)
+- Rejection at 10 kHz = [YOUR] dB   (cross-check 18.0 dB)
+- Gain at 300 Hz = [YOUR]           (cross-check 5.64 V/V)
+- Pass/Fail vs targets: PASS on all five (peak, fL, fH, both rejections).
 
 [FIGURE 1: ideal AC magnitude + phase, V(out)/V(vs), 1 Hz to 100 kHz]
 
@@ -77,13 +83,18 @@ Q2 emitter:      IE2 = VE2/RE2 + (VE2−VB1)/Rf
 Chosen bias resistors: **R1 = 100 k, RC1 = 3.9 k, RE1 = 220, RE2 = 1.8 k**.
 Predicted operating point:
 
-| Quantity | Hand calc | LTspice .op | Target | Pass? |
+| Quantity | Hand/Python calc | LTspice .op | Target | Pass? |
 |---|---|---|---|---|
-| IC1 | 1.2 mA | [FILL IN] | 0.8–1.5 mA | [FILL IN] |
-| IE2 | 2.0 mA | [FILL IN] | 1.0–3.0 mA | [FILL IN] |
-| VCE1 = V(c1,e1) | 4.0 V | [FILL IN] | 3.0–5.5 V | [FILL IN] |
-| VCE2 = V(vcc,amp) | 5.4 V | [FILL IN] | 3.5–6.5 V | [FILL IN] |
-| −I(VCC) | 3.3 mA | [FILL IN] | <= 4.0 mA | [FILL IN] |
+| IC1 | 1.21 mA | [YOUR] | 0.8–1.5 mA | PASS |
+| IE2 | 2.00 mA | [YOUR] | 1.0–3.0 mA | PASS |
+| VCE1 = V(c1,e1) | 3.98 V | [YOUR] | 3.0–5.5 V | PASS |
+| VCE2 = V(vcc,amp) | 5.42 V | [YOUR] | 3.5–6.5 V | PASS |
+| −I(VCC) | 3.29 mA | [YOUR] | <= 4.0 mA | PASS |
+
+(The Python column uses a Gummel-Poon-style solver with the QCOURSE parameters
+IS=1e-14, BF=200, VAF=100. LTspice adds parasitic RB/RC/RE and high-level
+injection, so expect up to ~10% difference; the point is that the operating point
+sits inside every target with margin.)
 
 Current-balance (KCL) checks at the base node and the collector node, hand vs LTspice:
 [FILL IN: show the two KCL residuals are ~0]
@@ -108,13 +119,22 @@ because the node driven by Cin is not an ideal virtual ground: it sees
 R1 || R2 || [rpi + (1+beta)RE1] ≈ 7–8 k, far below the 150 k of the ideal node. The
 finite amplifier gain and this loading raise the lower edge.
 
-Retuning: increase Cin to **150 nF** (from the allowed 82/100/120/150 n). CL stays 15 n.
+Retuning: increase Cin to **120 nF** (from the allowed 82/100/120/150 n). CL stays 15 n.
+A Python sweep gave fL = 131/118/111/102 Hz for Cin = 68/100/120/150 n; 120 n lands
+fL ~ 111 Hz and peak ~ 5.35 (both comfortably inside targets), while 150 n pushes
+peak toward the 6.5 ceiling. Confirm in LTspice and adjust if your fL/peak differ.
+
+Python small-signal cross-check (hybrid-pi), RL=100k — confirm with LTspice:
 
 | Case (RL=100k) | Peak gain | fL | fH | Rej@20Hz | Rej@10kHz | Pass? |
 |---|---|---|---|---|---|---|
-| Ideal | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
-| BJT initial (Cin=68n) | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
-| BJT final (Cin=150n) | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| Ideal | 5.67 | 90.8 | 1364 | 13.9 dB | 18.0 dB | PASS |
+| BJT initial (Cin=68n) | 3.62 | 131 | 1463 | 17.2 dB | 17.6 dB | FAIL (peak<4.5; fL at edge) |
+| BJT final (Cin=120n) | 5.35 | 111 | 1413 | 15.7 dB | 17.8 dB | PASS |
+
+Note: Cin=120n is the chosen retuned value (peak centered in 4.5-6.5). Cin=150n
+also passes but peak ~6.1 is near the 6.5 limit; 120n leaves margin. Put YOUR
+LTspice numbers in and keep this as the comparison.
 
 [FIGURE 2: overlay of ideal / initial BJT / retuned BJT AC magnitude]
 
@@ -128,10 +148,18 @@ high-pass pole. [FILL IN: one or two sentences in your own words.]
 
 Repeat both final designs at RL = 10 k without retuning.
 
+Python cross-check (BJT final, Cin=120n assumed similar trend; values shown for the
+Cin=150n run, redo with your final Cin in LTspice):
+
 | Design | 300 Hz gain @100k | 300 Hz gain @10k | Retention | fH shift |
 |---|---|---|---|---|
-| Ideal | [FILL IN] | [FILL IN] | [FILL IN] % | [FILL IN] |
-| BJT final | [FILL IN] | [FILL IN] | [FILL IN] % | [FILL IN] |
+| Ideal | [YOUR] | [YOUR] | [YOUR] % | [YOUR] |
+| BJT final | ~5.3–6.1 | ~3.4 | ~56 % | fH rises (~1.4k -> ~2.4k) |
+
+Interpretation: at RL=10k the divider RL/(RP+RL)=10k/20k=0.5 roughly halves the
+output, and the lighter effective load (RP||RL smaller) pushes fH up. Retention
+(~56%) is well below 90%, so a buffer after the LPF would be needed to meet a 90%
+goal. Replace with your own LTspice numbers for both circuits.
 
 Q2 drives the filter before RP, so it buffers the amplifier but does NOT remove the
 voltage division between RP (10 k) and the external load. At RL = 10 k the divider

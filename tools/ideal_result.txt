@@ -1,0 +1,11 @@
+=== IDEAL CCIA (ahkab) ===
+Cin=68n CL=15n  Rf=150k Cf=10n RP=10k RL=100k
+peak gain      = 5.667 V/V  (15.07 dB) at 351.8 Hz
+fL (-3dB rel)  = 90.8 Hz
+fH (-3dB rel)  = 1364.0 Hz
+gain @20 Hz    = 1.1439 V/V -> rejection 13.90 dB below peak
+gain @10 kHz   = 0.7174 V/V -> rejection 17.95 dB below peak
+gain @300 Hz   = 5.644 V/V (15.03 dB)
+
+Targets: peak 4.5-6.5 | fL 70-130 | fH 900-1500 | rej>=12dB@20Hz&10kHz
+PASS? peak=True fL=True fH=True rej20=True rej10k=True

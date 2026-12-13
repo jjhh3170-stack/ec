@@ -26,7 +26,7 @@ Project_StudentID_Name.zip
 │  ├─ CCIA_BJT_Initial.asc                    (BJT filter, before retuning)
 │  ├─ CCIA_Bias_Initial_values.inc            (R1=100k RC1=3.9k RE1=220 RE2=1.8k, Cin=68n CL=15n)
 │  ├─ CCIA_BJT_Final.asc                       (BJT filter, after Cin retuning)
-│  ├─ CCIA_Bias_values.inc                     (same bias, Cin=150n CL=15n)
+│  ├─ CCIA_Bias_values.inc                     (same bias, Cin=120n CL=15n)
 │  ├─ IdealAmp.lib
 │  ├─ CourseBJT.lib
 │  └─ IdealAmp.asy
@@ -50,11 +50,11 @@ BJT filter bias (CCIA_Bias_values.inc, same bias in the Initial file)
   VCE2 ~ 5.4 V, total -I(VCC) ~ 3.3 mA. All inside the DC targets. Verify with .op.
 
 BJT Cin retuning
-- Initial BJT uses Cin = 68 n (copied from the ideal design) -> fL comes out too
-  high (~200-300 Hz) because the transistor input resistance is only ~7-8 k.
-- Final BJT uses Cin = 150 n to pull fL back into 70-130 Hz. Confirm in LTspice;
-  if needed try 120 n / 100 n.
-- CL = 15 n is kept the same in both circuits.
+- Initial BJT uses Cin = 68 n (copied from the ideal design) -> fL/peak miss the
+  targets (small-signal check: peak ~3.6 V/V, fL ~131 Hz).
+- Final BJT uses Cin = 120 n -> peak ~5.35 V/V, fL ~111 Hz, fH ~1413 Hz (all inside
+  targets, peak centered). 150 n also passes but peak ~6.1 is near the 6.5 limit.
+- CL = 15 n is kept the same in both circuits. Confirm with LTspice .ac.
 
 ## Simulation settings
 
