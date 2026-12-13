@@ -189,14 +189,18 @@ RE2 sink current ~2 mA). Small-signal gain ~5.3, so needed output peak = 5.3&mid
 <table>
 <tr><th>Test</th><th>needed out peak</th><th>Vout,pp (LTspice)</th><th>gain Vpp/(2Ain)</th><th>Clipping?</th><th>Limiting</th></tr>
 <tr><td>BJT final, Ain=50m</td><td>0.27 V</td><td>~0.54 V (&plusmn;270 mV)</td><td>~5.4</td><td>no (symmetric)</td><td>&mdash;</td></tr>
+<tr><td>BJT final, Ain=0.3</td><td>1.60 V</td><td>~3.2 V (&plusmn;1.6 V)</td><td>~5.3</td><td>no (still near-linear)</td><td>&mdash;</td></tr>
 <tr><td>BJT final, Ain=0.8</td><td>4.28 V</td><td>~7.7 V (+4.2 / &minus;3.5 V)</td><td>~4.8</td><td>YES (asymmetric)</td><td>Q2, negative half (RE2 sink current)</td></tr>
+<tr><td>Ideal, Ain=0.8</td><td>4.28 V</td><td>~9.0 V (&plusmn;4.5 V)</td><td>~5.6</td><td>no (symmetric)</td><td>&mdash; (unlimited swing)</td></tr>
 </table>
-<p>At Ain=50 mV the output is a clean symmetric 540 mVpp sine (gain ~5.4, matching the AC peak
-5.34). At Ain=0.8 V the output swings +4.2 / &minus;3.5 V: the positive peak reaches further than
-the negative, so the waveform is asymmetric and the effective gain drops from 5.4 to ~4.8 (gain
-compression). The negative half is limited first, consistent with Q2's emitter-follower sink
-current through RE2 running out. The brief also lists optional runs (BJT at 0.3 V, ideal at
-0.8 V); Ain=0.3 stays near-linear and the ideal source stays perfectly linear with unlimited swing.</p>
+<p>At Ain=50 mV the BJT output is a clean symmetric 540 mVpp sine (gain ~5.4, matching the AC peak
+5.34). At Ain=0.3 V it is still near-linear (&plusmn;1.6 V, gain ~5.3). At Ain=0.8 V it swings
++4.2 / &minus;3.5 V: the positive peak reaches further than the negative, so the waveform is
+asymmetric and the effective gain drops from 5.4 to ~4.8 (gain compression). The negative half is
+limited first, consistent with Q2's emitter-follower sink current through RE2 running out. In
+direct contrast, the <b>ideal</b> amplifier at the same 0.8 V input gives a perfectly symmetric
+&plusmn;4.5 V output (gain ~5.6, no compression), because the ideal model has unlimited output
+swing &mdash; it is the linear reference against which the BJT distortion is measured.</p>
 
 <figure>
   <img src="bjt_final_tran_50m.png" alt="transient 50mV">
@@ -204,9 +208,20 @@ current through RE2 running out. The brief also lists optional runs (BJT at 0.3 
   symmetric sine of ~540 mVpp; V(vs) (blue) is the 100 mVpp input. Linear operation.</figcaption>
 </figure>
 <figure>
+  <img src="bjt_final_tran_0p3.png" alt="transient 0.3V">
+  <figcaption>Figure 4. BJT final transient at 300 Hz, Ain=0.3 V. Output ~&plusmn;1.6 V, still
+  near-symmetric (gain ~5.3): the onset of the large-signal regime before visible compression.</figcaption>
+</figure>
+<figure>
   <img src="bjt_final_tran_0p8.png" alt="transient 0.8V clipping">
-  <figcaption>Figure 4. BJT final transient at 300 Hz, Ain=0.8 V. V(out) reaches +4.2 V but only
+  <figcaption>Figure 5. BJT final transient at 300 Hz, Ain=0.8 V. V(out) reaches +4.2 V but only
   &minus;3.5 V: the negative half is compressed (gain compression), with Q2 the limiting device.</figcaption>
+</figure>
+<figure>
+  <img src="ideal_tran_0p8.png" alt="ideal transient 0.8V">
+  <figcaption>Figure 6. Ideal amplifier transient at 300 Hz, Ain=0.8 V. Output is a perfectly
+  symmetric &plusmn;4.5 V sine (no compression) &mdash; the unlimited-swing linear reference,
+  in direct contrast to Figure 5.</figcaption>
 </figure>
 
 <h2>7. Discussion</h2>
