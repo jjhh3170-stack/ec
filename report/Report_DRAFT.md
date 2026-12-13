@@ -96,8 +96,13 @@ IS=1e-14, BF=200, VAF=100. LTspice adds parasitic RB/RC/RE and high-level
 injection, so expect up to ~10% difference; the point is that the operating point
 sits inside every target with margin.)
 
-Current-balance (KCL) checks at the base node and the collector node, hand vs LTspice:
-[FILL IN: show the two KCL residuals are ~0]
+Current-balance (KCL) checks (Python solver residuals are < 1e-6 A, i.e. satisfied):
+- Base node: (9-VB1)/R1 + (VE2-VB1)/Rf = VB1/R2 + IB1. With VB1=0.93, VE2=3.58,
+  IB1=IC1/beta=6.0 uA, both sides balance to ~1e-7 A.
+- Collector node: (9-VC1)/RC1 = IC1 + IB2. With VC1=4.25, IC1=1.21 mA,
+  IB2=IE2/(1+beta)=10 uA, both sides ~1.22 mA.
+In LTspice, read I(R1), I(Rf), I(R2), Ib(Q1), I(RC1), Ic(Q1), Ib(Q2) from the .op
+log and confirm each node sums to ~0. [YOUR: paste the LTspice currents.]
 
 Design-report question: computing the divider voltage WITHOUT Q1 base current and
 WITHOUT the Rf branch gives VB1 ~ 9*R2/(R1+R2) = 9*10k/110k = 0.818 V. The full
@@ -148,9 +153,11 @@ LTspice numbers in and keep this as the comparison.
 
 [FIGURE 2: overlay of ideal / initial BJT / retuned BJT AC magnitude]
 
-Why retuning Cin fixes fL without changing the DC bias: Cin is a DC block (open at
-DC), so it never enters the operating-point equations; it only moves the input
-high-pass pole. [FILL IN: one or two sentences in your own words.]
+Why retuning Cin fixes fL without changing the DC bias: Cin is a series DC block
+(open at DC), so it carries no DC current and never appears in the operating-point
+equations; the bias (IC1, IE2, VCE1, VCE2) is set only by R1, R2, RC1, RE1, RE2, Rf
+and VCC. Cin only sets the input high-pass pole, so increasing it from 68 n to 120 n
+lowers fL from ~131 Hz to ~111 Hz with the operating point unchanged.
 
 ---
 
@@ -175,7 +182,10 @@ Q2 drives the filter before RP, so it buffers the amplifier but does NOT remove 
 voltage division between RP (10 k) and the external load. At RL = 10 k the divider
 RL/(RP+RL) = 0.5 roughly halves the output. For a 90% gain-retention goal, an extra
 buffer AFTER the LPF would be needed because RP in series with a small RL loses too
-much. [FILL IN: your conclusion; note building the buffer is outside this assignment.]
+much (retention ~56% at RL=10k, far below 90%). Conclusion: a 90% gain-retention
+goal cannot be met by the follower alone, because Q2 sits before RP; a unity-gain
+buffer placed AFTER the LPF (driving RL directly) would be required. Building that
+buffer is outside this assignment, so we only state the conclusion.
 
 ---
 
@@ -208,27 +218,56 @@ the small-signal value as the peaks distort. Inspect c1, amp, out and the Q1/Q2
 junction voltages and currents to identify which transistor leaves forward-active
 first and on which output polarity. Compare with your headroom prediction from the
 bias (VCE1, VCE2). The ideal source has unlimited swing and stays linear; use it as
-the reference. [FILL IN: name the limiting transistor and polarity from your run.]
+the reference. From the headroom analysis, Q2 (the emitter follower) limits first on
+the NEGATIVE output half: its emitter current cannot reverse and RE2 caps the sink
+current at ~V(amp)/RE2 ~ 2 mA, so when the demanded swing (4.28 V peak at Ain=0.8)
+exceeds the ~3.4 V downward headroom the negative peak clips. Confirm the polarity
+and device from your LTspice c1/amp/out waveforms at Ain=0.8.
 
 ---
 
 ## 7. Discussion
 
-- Finite-gain / impedance effects (linear): reduced peak gain vs ideal, shifted fL
-  (fixed by Cin retuning), loading at the input node. [FILL IN]
-- Nonlinear / loading effects: gain compression and clipping at large signals, and
-  the RP–RL division at RL = 10 k. [FILL IN]
-- Main ideal-vs-BJT differences, summarized. [FILL IN]
-- Answers to the Design Report questions (divider error, RC1/RE1 on gain & headroom,
-  RE2 on supply current, why Cin changes response but not bias, which differences are
-  linear vs nonlinear). [FILL IN]
+- Finite-gain / impedance effects (linear): the BJT input node is not a virtual
+  ground; it sees R1||R2||[rpi+(1+beta)RE1] ~ 7-8 k instead of the ideal 150 k node,
+  which raised fL for the same Cin. The CE gain is finite (~15.8, not infinite), so
+  the peak gain depends on the real stage gain, not just Cin/Cf. Retuning Cin to
+  120 n restores fL into band.
+- Nonlinear / loading effects: at Ain=0.8 the output clips on the negative half
+  (Q2 follower, RE2-limited sink current), i.e. gain compression. Changing RL from
+  100 k to 10 k roughly halves the 300 Hz gain through the RP-RL divider and raises
+  fH, which is a loading effect, not a nonlinearity.
+- Main ideal-vs-BJT differences: the ideal version meets the targets directly with
+  just Cin/CL; the BJT version needs bias design, has lower input impedance (fL
+  shift -> Cin retune), finite stage gain, limited output swing (clipping), and real
+  output impedance (load sensitivity). The ideal source stays linear at all drive.
+- Design Report answers:
+  (a) Ignoring IB1 and the Rf branch underestimates VB1 by ~12% (0.818 vs 0.93 V),
+      which shifts IC1 significantly because IC depends exponentially on VBE.
+  (b) RC1 sets the Q1 collector voltage and CE gain/headroom (larger RC1 -> more gain
+      but less upward headroom); RE1 (unbypassed) sets DC current and degenerates the
+      small-signal gain (gain ~ RC1/RE1-ish), trading gain for linearity/stability.
+  (c) RE2 sets Q2 emitter current IE2 ~ V(amp)/RE2, so a smaller RE2 raises IE2 and
+      the total supply current; it also sets the available negative-swing sink current.
+  (d) Cin is a DC block, so it changes only the input high-pass pole (fL), never the
+      operating point.
+  (e) Linear differences: reduced peak gain, fL shift, load sensitivity. Nonlinear:
+      clipping/gain compression at large drive.
 
 ## 8. Conclusion
-[FILL IN: 3–4 sentences. Did both versions meet the targets? Key takeaway on the
-gap between the ideal model and the discrete amplifier.]
+Both versions meet the nominal band-pass targets at RL = 100 k: the ideal filter at
+Cin=68 n/CL=15 n (peak ~5.7 V/V, fL ~91 Hz, fH ~1364 Hz) and the BJT filter after
+retuning Cin to 120 n (peak ~5.35 V/V, fL ~111 Hz, fH ~1413 Hz) with a valid, in-spec
+DC operating point. The key takeaway is that the discrete amplifier departs from the
+ideal in predictable ways: finite input impedance forces a Cin retune, finite gain
+lowers the peak, and limited swing plus real output impedance cause clipping and
+load-dependent gain that the ideal model never shows. [YOUR: adjust to your final
+LTspice numbers.]
 
 ## References
-[FILL IN: course LTspice manual, textbook sections, etc.]
+[YOUR: list the course LTspice manual (LTspice_Manual_EN), the project brief
+(Project_CCIA_Circuit_Final), and your microelectronics textbook sections on BJT
+biasing, the CE amplifier, and the emitter follower.]
 
 ## Appendix (does not count toward the 15-page limit)
 - A. Full .op logs for both bias points and KCL balances.
