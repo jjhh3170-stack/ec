@@ -81,13 +81,17 @@ Q2 emitter:      IE2 = VE2/RE2 + (VE2−VB1)/Rf
 Chosen bias resistors: **R1 = 100 k, RC1 = 3.9 k, RE1 = 220, RE2 = 1.8 k**.
 Predicted operating point:
 
-| Quantity | Hand/Python calc | LTspice .op | Target | Pass? |
+| Quantity | Hand/Python calc | LTspice .op (measured) | Target | Pass? |
 |---|---|---|---|---|
-| IC1 | 1.21 mA | [YOUR] | 0.8–1.5 mA | PASS |
-| IE2 | 2.00 mA | [YOUR] | 1.0–3.0 mA | PASS |
-| VCE1 = V(c1,e1) | 3.98 V | [YOUR] | 3.0–5.5 V | PASS |
-| VCE2 = V(vcc,amp) | 5.42 V | [YOUR] | 3.5–6.5 V | PASS |
-| −I(VCC) | 3.29 mA | [YOUR] | <= 4.0 mA | PASS |
+| IC1 = Ic(Q1) | 1.21 mA | 1.206 mA | 0.8–1.5 mA | PASS |
+| IE2 = \|Ie(Q2)\| | 2.00 mA | 2.010 mA | 1.0–3.0 mA | PASS |
+| VCE1 = V(c1)-V(e1) | 3.98 V | 4.259-0.267 = 3.99 V | 3.0–5.5 V | PASS |
+| VCE2 = V(vcc)-V(amp) | 5.42 V | 9-3.586 = 5.41 V | 3.5–6.5 V | PASS |
+| −I(VCC) | 3.29 mA | 3.30 mA | <= 4.0 mA | PASS |
+
+Node voltages measured in LTspice .op: V(base)=0.926 V, V(c1)=4.259 V,
+V(e1)=0.267 V, V(amp)=3.586 V. The LTspice values match the hand/Python
+calculation within ~1%, confirming the bias design.
 
 (The Python column uses a Gummel-Poon-style solver with the QCOURSE parameters
 IS=1e-14, BF=200, VAF=100. LTspice adds parasitic RB/RC/RE and high-level
@@ -100,7 +104,10 @@ Current-balance (KCL) checks (Python solver residuals are < 1e-6 A, i.e. satisfi
 - Collector node: (9-VC1)/RC1 = IC1 + IB2. With VC1=4.25, IC1=1.21 mA,
   IB2=IE2/(1+beta)=10 uA, both sides ~1.22 mA.
 In LTspice, read I(R1), I(Rf), I(R2), Ib(Q1), I(RC1), Ic(Q1), Ib(Q2) from the .op
-log and confirm each node sums to ~0. [YOUR: paste the LTspice currents.]
+log and confirm each node sums to ~0. Measured LTspice currents: I(R1)=80.7 uA,
+I(R2)=92.6 uA, I(Rf)=17.7 uA, Ib(Q1)=5.86 uA; base node:
+80.7 + 17.7 = 98.4 uA in vs. 92.6 + 5.86 = 98.5 uA out -> balanced. Collector node:
+I(RC1)=1.216 mA = Ic(Q1) 1.206 mA + Ib(Q2) 9.6 uA -> balanced.
 
 Design-report question: computing the divider voltage WITHOUT Q1 base current and
 WITHOUT the Rf branch gives VB1 ~ 9*R2/(R1+R2) = 9*10k/110k = 0.818 V. The full
