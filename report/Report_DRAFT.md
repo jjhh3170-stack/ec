@@ -50,16 +50,14 @@ Chosen values: **Cin = 68 nF, CL = 15 nF**.
   responses overlap near the peak, so the simulated peak gain is a few percent below
   the ideal 6.18 and fL/fH sit slightly inside the individual corner frequencies.
 
-Measured (RL = 100 k). The right column is a Python SPICE cross-check (ahkab);
-replace it / confirm with your own LTspice numbers (they should match within ~1%
-because both use ideal elements):
-- Peak gain = [YOUR LTspice] V/V   (cross-check 5.67 V/V, 15.07 dB, at 352 Hz)
-- fL = [YOUR LTspice] Hz            (cross-check 90.8 Hz)
-- fH = [YOUR LTspice] Hz            (cross-check 1364 Hz)
-- Rejection at 20 Hz = [YOUR] dB    (cross-check 13.9 dB)
-- Rejection at 10 kHz = [YOUR] dB   (cross-check 18.0 dB)
-- Gain at 300 Hz = [YOUR]           (cross-check 5.64 V/V)
-- Pass/Fail vs targets: PASS on all five (peak, fL, fH, both rejections).
+Measured in LTspice 26.0.2 (RL = 100 k), from the .meas directives:
+- Peak gain = 5.667 V/V (15.07 dB)   [LTspice gpk = 5.66661637]
+- fL = 90.8 Hz                        [LTspice fl = 90.7896677]
+- fH = 1364 Hz                        [LTspice fh = 1364.03032]
+- Rejection at 20 Hz = [YOUR] dB    (cross-check ~13.9 dB) [add if you probe 20 Hz]
+- Rejection at 10 kHz = [YOUR] dB   (cross-check ~18.0 dB) [add if you probe 10 kHz]
+- Pass/Fail vs targets: PASS on peak (4.5-6.5), fL (70-130), fH (900-1500).
+  (The LTspice values match the analytical prediction to ~1%.)
 
 [FIGURE 1: ideal AC magnitude + phase, V(out)/V(vs), 1 Hz to 100 kHz]
 
@@ -139,17 +137,19 @@ A Python sweep gave fL = 131/118/111/102 Hz for Cin = 68/100/120/150 n; 120 n la
 fL ~ 111 Hz and peak ~ 5.35 (both comfortably inside targets), while 150 n pushes
 peak toward the 6.5 ceiling. Confirm in LTspice and adjust if your fL/peak differ.
 
-Python small-signal cross-check (hybrid-pi), RL=100k — confirm with LTspice:
+Measured in LTspice 26.0.2, RL=100k (from each circuit's .meas gpk/fl/fh):
 
-| Case (RL=100k) | Peak gain | fL | fH | Rej@20Hz | Rej@10kHz | Pass? |
-|---|---|---|---|---|---|---|
-| Ideal | 5.67 | 90.8 | 1364 | 13.9 dB | 18.0 dB | PASS |
-| BJT initial (Cin=68n) | 3.62 | 131 | 1463 | 17.2 dB | 17.6 dB | FAIL (peak<4.5; fL at edge) |
-| BJT final (Cin=120n) | 5.35 | 111 | 1413 | 15.7 dB | 17.8 dB | PASS |
+| Case (RL=100k) | Peak gain | fL | fH | Pass? |
+|---|---|---|---|---|
+| Ideal | 5.667 | 90.8 Hz | 1364 Hz | PASS |
+| BJT initial (Cin=68n) | 3.614 | 131 Hz | 1463 Hz | FAIL (peak 3.61 < 4.5) |
+| BJT final (Cin=120n) | 5.342 | 111 Hz | 1412 Hz | PASS |
 
-Note: Cin=120n is the chosen retuned value (peak centered in 4.5-6.5). Cin=150n
-also passes but peak ~6.1 is near the 6.5 limit; 120n leaves margin. Put YOUR
-LTspice numbers in and keep this as the comparison.
+The initial BJT run copies the ideal Cin=68n and deliberately misses the peak-gain
+target (3.61 < 4.5). Increasing Cin to 120n (final) raises the peak to 5.34 and pulls
+fL from 131 Hz down to 111 Hz, bringing every quantity inside spec. Rejection at 20 Hz
+and 10 kHz: [YOUR -- probe V(out)/V(vs) at 20 Hz and 10 kHz and compute dB below peak;
+cross-check ~15 dB and ~18 dB, both >= 12 dB].
 
 [FIGURE 2: overlay of ideal / initial BJT / retuned BJT AC magnitude]
 
