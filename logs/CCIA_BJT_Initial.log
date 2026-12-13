@@ -1,0 +1,21 @@
+LTspice 26.0.2 for MacOS
+Circuit: /Users/d/Downloads/ec-scaffold-submission 2/circuit/CCIA_BJT_Initial.net
+Start Time: Sun Dec 13 22:04:07 2026
+Options:meascplxfmt=cartesian
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.075 seconds.
+
+Files loaded:
+/Users/d/Downloads/ec-scaffold-submission 2/circuit/CCIA_BJT_Initial.net
+/Users/d/Library/Application Support/LTspice/.../lib/cmp/standard.bjt
+/Users/d/Downloads/ec-scaffold-submission 2/circuit/CCIA_Bias_Initial_values.inc
+/Users/d/Downloads/ec-scaffold-submission 2/circuit/CourseBJT.lib
+
+gpk: MAX(mag(V(out)/V(vs)))=(3.61416865533,0) FROM 1 TO 100000
+fl: mag(V(out)/V(vs))=Gpk/sqrt(2)  AT 130.943287882
+fh: mag(V(out)/V(vs))=Gpk/sqrt(2)  AT 1462.56928617
