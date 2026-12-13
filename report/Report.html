@@ -44,6 +44,11 @@ from the source Vs to the output, with RP = 10 k, RL = 100 k nominal, at 27 &deg
 <p>f<sub>L</sub> and f<sub>H</sub> are the peak/&radic;2 (&minus;3 dB relative to peak) crossings.</p>
 
 <h2>2. Ideal-Amplifier Filter Design</h2>
+<figure>
+  <img src="ideal_schematic.png" alt="Ideal schematic" style="max-width:85%">
+  <figcaption>Figure 1a. Ideal-amplifier CCIA band-pass schematic: Vs&ndash;Cin&ndash;inv into U1
+  (IdealAmp), Rf&#8741;Cf feedback inv&rarr;amp, and the loaded RP&ndash;CL&ndash;RL low-pass stage.</figcaption>
+</figure>
 <p>The core uses C<sub>in</sub> and R<sub>f</sub>&#8741;C<sub>f</sub> as a high-pass amplifier,
 followed by a passive loaded low-pass stage (RP with CL into RL). With an ideal
 amplifier the transfer function is the product of a high-pass and a loaded low-pass
@@ -81,6 +86,12 @@ and f<sub>L</sub>/f<sub>H</sub> sit slightly inside the individual corner freque
 </figure>
 
 <h2>3. Transistor Amplifier Design (Divider-Biased CE&ndash;CC)</h2>
+<figure>
+  <img src="bjt_final_schematic.png" alt="BJT schematic" style="max-width:95%">
+  <figcaption>Figure 2a. Divider-biased CE&ndash;CC BJT schematic (final): R1&ndash;R2 bias Q1 (CE,
+  unbypassed RE1); Q1 collector c1 drives Q2 (emitter follower); Rf&#8741;Cf feedback amp&rarr;base;
+  Cout&ndash;RP&ndash;CL&ndash;RL output stage. VCC = 9 V.</figcaption>
+</figure>
 <p>Q1 is a common-emitter voltage-gain stage with an unbypassed RE1. Its collector (c1)
 directly drives Q2, an emitter follower, whose emitter (amp) drives Cout, RP, CL, RL.
 Rf and Cf feed back from amp to the Q1 base, before Cout and RP. Rf also carries DC.</p>
